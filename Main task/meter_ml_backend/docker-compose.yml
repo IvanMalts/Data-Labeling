@@ -2,7 +2,6 @@ version: "3.8"
 
 networks:
   label-studio-minio_label-studio-net:
-    # Важно! Используйте ту же сеть, что и в основном docker-compose.yml
     external: true
 
 services:
@@ -41,6 +40,5 @@ services:
     volumes:
       - ./models:/app/models
     extra_hosts:
-      # Это решение для проблемы, когда бэкенд не может обратиться к Label Studio
       - "local.s3:host-gateway"
       - "host.docker.internal:host-gateway"
