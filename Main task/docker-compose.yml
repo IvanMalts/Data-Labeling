@@ -1,0 +1,43 @@
+version: '3.8'
+
+name: label-studio-minio
+
+networks:
+  label-studio-net:
+    driver: bridge
+
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: local-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - label-studio-net
+    volumes:
+      - ./minio_data:/data
+    environment:
+      - MINIO_ROOT_USER=admin_user
+      - MINIO_ROOT_PASSWORD=12345678
+      - MINIO_DOMAIN=localhost
+    command: server /data --console-address ":9001"
+    restart: always
+  label-studio:
+    image: heartexlabs/label-studio:latest
+    container_name: local-label-studio
+    ports:
+      - "8080:8080"
+    networks:
+      - label-studio-net
+    volumes:
+      - ./label_studio_data:/label-studio/data
+    environment:
+      - AWS_ACCESS_KEY_ID=admin_user
+      - AWS_SECRET_ACCESS_KEY=12345678
+      - AWS_ENDPOINT_URL=http://local.s3:9000
+    extra_hosts:
+      - "local.s3:host-gateway"
+    depends_on:
+      - minio
+    restart: always
